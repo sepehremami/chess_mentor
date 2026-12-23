@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Game history</p>
+    <h1>Analyzed games</h1>
+    <p class="lead">Filter by time class, color, or date, then open any game for a move-by-move review.</p>
+  </div>
+</section>
+
+<form class="panel filters" method="get" action="{{ url_for('main.games') }}">
+  <div class="filter-field">
+    <label for="filter-time-class">Time class</label>
+    <select id="filter-time-class" name="time_class">
+      <option value="">All time classes</option>
+      {% for time_class in options.time_classes %}
+      <option value="{{ time_class }}" {% if filters.get('time_class') == time_class %}selected{% endif %}>{{ time_class|capitalize }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="filter-color">Color</label>
+    <select id="filter-color" name="color">
+      <option value="">Both colors</option>
+      <option value="white" {% if filters.get('color') == 'white' %}selected{% endif %}>White</option>
+      <option value="black" {% if filters.get('color') == 'black' %}selected{% endif %}>Black</option>
+    </select>
+  </div>
+  <div class="filter-field">
+    <label for="filter-from">From date</label>
+    <input id="filter-from" type="date" name="date_from" value="{{ filters.get('date_from', '') }}" min="{{ options.date_min or '' }}" max="{{ options.date_max or '' }}">
+  </div>
+  <div class="filter-field">
+    <label for="filter-to">To date</label>
+    <input id="filter-to" type="date" name="date_to" value="{{ filters.get('date_to', '') }}" min="{{ options.date_min or '' }}" max="{{ options.date_max or '' }}">
+  </div>
+  <div class="filter-actions">
+    <button class="btn btn-primary" type="submit">Apply filters</button>
+    {% if filters %}
+    <a class="btn btn-ghost" href="{{ url_for('main.games') }}">Clear</a>
+    {% endif %}
+  </div>
+</form>
+
+<div class="list-meta">
+  <p class="muted">
+    Showing <strong>{{ games|length }}</strong> analyzed game{{ '' if games|length == 1 else 's' }}
+    {% if filters.get('time_class') %} · {{ filters.get('time_class')|capitalize }}{% endif %}
+    {% if filters.get('color') %} · as {{ filters.get('color')|capitalize }}{% endif %}
+    {% if filters.get('date_from') %} · from {{ filters.get('date_from') }}{% endif %}
+    {% if filters.get('date_to') %} · to {{ filters.get('date_to') }}{% endif %}
+  </p>
+</div>
+
+<div class="panel table-panel">
+  <div class="table-scroll">
+    <table class="games-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Opponent</th>
+          <th>Color</th>
+          <th>Result</th>
+          <th>Time control</th>
+          <th class="num">Mistakes</th>
+          <th class="num">Blunders</th>
+          <th class="num">Mate errors</th>
+          <th class="num">Avg CPL</th>
+          <th><span class="visually-hidden">Review</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for game in games %}
+        <tr>
+          <td>
+            <span class="game-date">{{ game.date_display }}</span>
+            <span class="muted small block">{{ game.time_class_label }}</span>
+          </td>
+          <td>
+            <span class="opponent">{{ game.opponent }}</span>
+            {% if game.opponent_rating %}
+            <span class="muted small block">Rating {{ game.opponent_rating }} · you {{ game.user_rating if game.user_rating else '—' }}</span>
+            {% endif %}
+          </td>
+          <td><span class="badge badge-color-{{ game.user_color }}">{{ game.color_label }}</span></td>
+          <td>
+            <span class="result result-{{ game.outcome }}">{{ game.outcome_label }}</span>
+            {% if game.result_label != game.outcome_label %}
+            <span class="muted small block">{{ game.result_label }}</span>
+            {% endif %}
+          </td>
+          <td>
+            <span>{{ game.time_control_label }}</span>
+            <span class="muted small block">{{ game.time_control }}</span>
+          </td>
+          <td class="num">{{ game.mistakes }}</td>
+          <td class="num {% if game.blunders %}danger-text{% endif %}">{{ game.blunders }}</td>
+          <td class="num {% if game.missed_mates or game.allows_mates %}danger-text{% endif %}">{{ game.missed_mates + game.allows_mates }}</td>
+          <td class="num">{{ game.average_cpl if game.average_cpl is not none else '—' }}</td>
+          <td class="action-cell">
+            <a class="btn btn-small" href="{{ url_for('main.game_review', game_id=game.id) }}">Review</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10">
+            <div class="empty-state">
+              No analyzed games match these filters.
+              {% if filters %}<a href="{{ url_for('main.games') }}">Clear filters</a>{% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

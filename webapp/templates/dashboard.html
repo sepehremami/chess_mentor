@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Overview</p>
+    <h1>Performance dashboard</h1>
+    <p class="lead">A quick view of your analyzed games, move quality, and mate awareness.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.games') }}">Browse games →</a>
+  </div>
+</section>
+
+<section class="stat-grid" aria-label="Headline statistics">
+  <article class="stat-card">
+    <span class="stat-label">Games analyzed</span>
+    <strong class="stat-value">{{ stats.total_games }}</strong>
+    <span class="stat-sub">{{ stats.total_moves }} analyzed moves total</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Moves analyzed</span>
+    <strong class="stat-value">{{ stats.total_moves }}</strong>
+    <span class="stat-sub">{{ stats.ordinary_moves }} ordinary · {{ stats.mate_related_moves }} mate-related</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Average CPL</span>
+    <strong class="stat-value">{{ stats.average_cpl if stats.average_cpl is not none else '—' }}</strong>
+    <span class="stat-sub">Ordinary moves only; mate scores excluded</span>
+  </article>
+  <article class="stat-card">
+    <span class="stat-label">Win rate</span>
+    <strong class="stat-value">{{ stats.outcomes.win_rate }}%</strong>
+    <span class="stat-sub">{{ stats.outcomes.win }} wins · {{ stats.outcomes.draw }} draws · {{ stats.outcomes.loss }} losses</span>
+  </article>
+</section>
+
+<section class="dashboard-grid">
+  <article class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Move quality</p>
+        <h2>Ordinary move classification</h2>
+      </div>
+      <span class="muted small">{{ stats.ordinary_moves }} ordinary moves</span>
+    </div>
+    <div class="bar-chart">
+      {% for bar in stats.classification_bars %}
+      <div class="bar-row">
+        <div class="bar-meta">
+          <span class="bar-label">{{ bar.label }}</span>
+          <span class="bar-value">{{ bar.count }} <small>{{ bar.pct }}%</small></span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill tone-{{ bar.tone }}" style="width: {{ bar.width }}%"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </article>
+
+  <article class="panel">
+    <div class="panel-head">
+      <div>
+        <p class="eyebrow">Mate awareness</p>
+        <h2>Forced mate alerts</h2>
+      </div>
+      <span class="muted small">{{ stats.mate_related_moves }} mate-related moves</span>
+    </div>
+    <div class="mini-stat-grid">
+      <div class="mini-stat danger">
+        <span>Missed forced mates</span>
+        <strong>{{ stats.missed_mates }}</strong>
+      </div>
+      <div class="mini-stat danger">
+        <span>Moves allowing mate</span>
+        <strong>{{ stats.allows_mates }}</strong>
+      </div>
+      <div class="mini-stat">
+        <span>Mate comparisons</span>
+        <strong>{{ stats.mate_comparisons }}</strong>
+      </div>
+    </div>
+    <p class="note">Mate evaluations are compared directly as mate distances and are never converted into centipawn loss.</p>
+  </article>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow">Color split</p>
+      <h2>White vs Black performance</h2>
+    </div>
+  </div>
+  <div class="performance-grid">
+    {% for key, bucket in stats.by_color.items() %}
+    <article class="performance-card">
+      <div class="performance-head">
+        <h3>{{ bucket.label }}</h3>
+        <span class="badge badge-color-{{ key }}">{{ bucket.games }} games</span>
+      </div>
+      <div class="metric-line">
+        <span>Win rate</span>
+        <strong>{{ bucket.win_rate }}%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill tone-win" style="width: {{ bucket.win_rate }}%"></div>
+      </div>
+      <div class="metric-line">
+        <span>Average CPL</span>
+        <strong>{{ bucket.average_cpl if bucket.average_cpl is not none else '—' }}</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill tone-cpl" style="width: {{ bucket.cpl_width }}%"></div>
+      </div>
+      <dl class="stat-list">
+        <div><dt>Record</dt><dd>{{ bucket.wins }}W / {{ bucket.draws }}D / {{ bucket.losses }}L</dd></div>
+        <div><dt>Mistakes</dt><dd>{{ bucket.mistakes }}</dd></div>
+        <div><dt>Blunders</dt><dd>{{ bucket.blunders }}</dd></div>
+        <div><dt>Missed mates</dt><dd>{{ bucket.missed_mates }}</dd></div>
+        <div><dt>Allowed mates</dt><dd>{{ bucket.allows_mates }}</dd></div>
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow">Time controls</p>
+      <h2>Bullet, Blitz, and Rapid performance</h2>
+    </div>
+  </div>
+  {% if stats.by_time_class %}
+  <div class="performance-grid performance-grid--three">
+    {% for key, bucket in stats.by_time_class.items() %}
+    <article class="performance-card">
+      <div class="performance-head">
+        <h3>{{ bucket.label }}</h3>
+        <span class="badge">{{ bucket.games }} games</span>
+      </div>
+      <div class="metric-line">
+        <span>Win rate</span>
+        <strong>{{ bucket.win_rate }}%</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill tone-win" style="width: {{ bucket.win_rate }}%"></div>
+      </div>
+      <div class="metric-line">
+        <span>Average CPL</span>
+        <strong>{{ bucket.average_cpl if bucket.average_cpl is not none else '—' }}</strong>
+      </div>
+      <div class="bar-track">
+        <div class="bar-fill tone-cpl" style="width: {{ bucket.cpl_width }}%"></div>
+      </div>
+      <dl class="stat-list">
+        <div><dt>Record</dt><dd>{{ bucket.wins }}W / {{ bucket.draws }}D / {{ bucket.losses }}L</dd></div>
+        <div><dt>Mistakes</dt><dd>{{ bucket.mistakes }}</dd></div>
+        <div><dt>Blunders</dt><dd>{{ bucket.blunders }}</dd></div>
+        <div><dt>Missed mates</dt><dd>{{ bucket.missed_mates }}</dd></div>
+        <div><dt>Allowed mates</dt><dd>{{ bucket.allows_mates }}</dd></div>
+      </dl>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty-state">No analyzed time controls yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,58 @@
+{
+  "games_analyzed": 100,
+  "moves_analyzed": 2997,
+  "ordinary_moves": 2787,
+  "mate_related_moves": 210,
+  "average_cpl": 100.14,
+  "average_cpl_by_time_class": {
+    "blitz": {
+      "moves": 1278,
+      "average_cpl": 100.63
+    },
+    "bullet": {
+      "moves": 1304,
+      "average_cpl": 104.56
+    },
+    "rapid": {
+      "moves": 205,
+      "average_cpl": 68.97
+    }
+  },
+  "classification_counts": {
+    "good": 1808,
+    "inaccuracy": 350,
+    "mistake": 257,
+    "blunder": 372,
+    "allows_mate": 40,
+    "mate_maintained": 100,
+    "mate_worse": 47,
+    "missed_mate": 21,
+    "mate_found": 1,
+    "mate_improved": 1
+  },
+  "ordinary_classification_counts": {
+    "good": 1808,
+    "inaccuracy": 350,
+    "mistake": 257,
+    "blunder": 372
+  },
+  "mate_classification_counts": {
+    "allows_mate": 40,
+    "mate_maintained": 100,
+    "mate_worse": 47,
+    "missed_mate": 21,
+    "mate_found": 1,
+    "mate_improved": 1
+  },
+  "loss_type_counts": {
+    "cp": 2787,
+    "allows_mate": 40,
+    "mate_comparison": 148,
+    "missed_mate": 21,
+    "mate_found": 1
+  },
+  "missed_forced_mates": 21,
+  "moves_allowing_forced_mate": 40,
+  "mate_comparison_moves": 148,
+  "other_mate_related_moves": 1
+}

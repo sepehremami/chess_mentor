@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="panel error-panel">
+  <p class="eyebrow">Chess Mentor</p>
+  <h1>{{ title or "Something went wrong" }}</h1>
+  <p class="lead">{{ message or "An unexpected error occurred." }}</p>
+  <div class="error-actions">
+    <a class="btn btn-primary" href="{{ url_for('main.dashboard') }}">Back to dashboard</a>
+    <a class="btn btn-ghost" href="{{ url_for('main.games') }}">View games</a>
+  </div>
+</section>
+{% endblock %}

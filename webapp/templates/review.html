@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-head review-head">
+  <div>
+    <p class="eyebrow">Game review</p>
+    <h1>vs {{ game.opponent }}</h1>
+    <p class="lead">
+      {{ game.date_display }} · {{ game.time_class_label }} · {{ game.time_control_label }}
+      · Playing {{ game.color_label }} · {{ game.outcome_label }}{% if game.result_label != game.outcome_label %} ({{ game.result_label }}){% endif %}
+    </p>
+  </div>
+  <div class="head-actions">
+    {% if game.game_url %}
+    <a class="btn btn-ghost" href="{{ game.game_url }}" target="_blank" rel="noopener">Chess.com game ↗</a>
+    {% endif %}
+    <a class="btn btn-ghost" href="{{ url_for('main.games') }}">← All games</a>
+  </div>
+</section>
+
+<section class="review-layout">
+  <div class="panel board-panel">
+    <div class="board-wrap">
+      <div id="board" class="board" role="img" aria-label="Chess position"></div>
+      <svg id="arrows" class="board-arrows" viewBox="0 0 8 8" aria-hidden="true"></svg>
+    </div>
+
+    <div class="board-controls" aria-label="Move navigation">
+      <button id="btn-first" type="button" class="icon-btn" title="Starting position (Home)" aria-label="Go to starting position">⏮</button>
+      <button id="btn-prev" type="button" class="icon-btn" title="Previous move (←)" aria-label="Previous move">◀</button>
+      <span id="move-status" class="move-status">Starting position</span>
+      <button id="btn-next" type="button" class="icon-btn" title="Next move (→)" aria-label="Next move">▶</button>
+      <button id="btn-last" type="button" class="icon-btn" title="Final position (End)" aria-label="Go to final position">⏭</button>
+    </div>
+
+    <div class="board-legend">
+      <span><i class="legend-swatch legend-played"></i>Played move</span>
+      <span><i class="legend-swatch legend-best"></i>Stockfish best move</span>
+      <span class="muted">Use ← / → keys to step through moves.</span>
+    </div>
+  </div>
+
+  <div class="review-side">
+    <div class="panel summary-panel">
+      <div class="panel-head">
+        <h2>Game summary</h2>
+        <span class="muted small">{{ game.moves_analyzed }} analyzed moves</span>
+      </div>
+      <div class="mini-stat-grid">
+        <div class="mini-stat">
+          <span>Average CPL</span>
+          <strong>{{ game.average_cpl if game.average_cpl is not none else '—' }}</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Mistakes</span>
+          <strong>{{ game.mistakes }}</strong>
+        </div>
+        <div class="mini-stat warning">
+          <span>Blunders</span>
+          <strong>{{ game.blunders }}</strong>
+        </div>
+        <div class="mini-stat danger">
+          <span>Missed mates</span>
+          <strong>{{ game.missed_mates }}</strong>
+        </div>
+        <div class="mini-stat danger">
+          <span>Allowed mates</span>
+          <strong>{{ game.allows_mates }}</strong>
+        </div>
+        <div class="mini-stat">
+          <span>Inaccuracies</span>
+          <strong>{{ game.inaccuracies }}</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel detail-panel">
+      <div class="panel-head">
+        <h2>Move details</h2>
+      </div>
+      <div id="analysis-content" class="analysis-content">
+        <p class="muted">Use the controls, move list, or arrow keys to step through the game.</p>
+      </div>
+    </div>
+
+    <div class="panel moves-panel">
+      <div class="panel-head">
+        <h2>Moves</h2>
+        <span class="muted small">Click a move to jump</span>
+      </div>
+      <div class="moves-scroll">
+        <table class="moves-table" aria-label="Move list">
+          <thead>
+            <tr><th>#</th><th>White</th><th>Black</th></tr>
+          </thead>
+          <tbody id="move-list"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script id="review-data" type="application/json">{{ review_data | tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/review.js') }}"></script>
+{% endblock %}

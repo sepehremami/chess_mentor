@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ title or "Chess Mentor" }}{% endblock %} · Chess Mentor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="{{ url_for('main.dashboard') }}">
+        <span class="brand-mark" aria-hidden="true">♞</span>
+        <span>
+          <strong>Chess Mentor</strong>
+          <small>Game analysis review</small>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="{{ url_for('main.dashboard') }}" class="{% if active == 'dashboard' %}is-active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('main.games') }}" class="{% if active == 'games' %}is-active{% endif %}">Games</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell">
+      <p>Local Chess Mentor interface · data read from SQLite · engine analysis precomputed with Stockfish</p>
+    </div>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
